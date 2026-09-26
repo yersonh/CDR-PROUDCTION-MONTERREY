@@ -9,7 +9,7 @@ if [ -z "$APP_KEY" ]; then
 fi
 
 php artisan migrate --force
-php artisan db:seed --force
+#php artisan db:seed --force     # deshabilitado: usuarios ya existen en la DB real del servidor
 
 php artisan config:cache
 php artisan route:cache
