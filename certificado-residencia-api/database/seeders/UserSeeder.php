@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 class UserSeeder extends Seeder
 {
-    /** Usuarios demo, uno por rol. Password común: "Yerson-43". */
+    /** Usuarios demo, uno por rol. Contraseña común: variable SEED_PASSWORD. */
     public const USERS = [
         ['name' => 'Super Administrador', 'email' => 'admin@monterrey-casanare.gov.co', 'role' => 'super_admin'],
         ['name' => 'Alcalde Municipal', 'email' => 'alcalde@monterrey-casanare.gov.co', 'role' => 'alcalde'],
@@ -24,12 +24,21 @@ class UserSeeder extends Seeder
         $despacho = collect(app(\App\Services\ClienteCore::class)->dependencias())
             ->firstWhere('nombre', 'Despacho del Alcalde');
 
+        $password = (string) config('seed.password');
+
         foreach (self::USERS as $data) {
+            // Sin SEED_PASSWORD no se crean cuentas nuevas; las existentes no cambian
+            if (strlen($password) < 10 && ! User::where('email', $data['email'])->exists()) {
+                $this->command?->warn("No se creó {$data['email']}: defina SEED_PASSWORD con al menos 10 caracteres.");
+
+                continue;
+            }
+
             $user = User::firstOrCreate(
                 ['email' => $data['email']],
                 [
                     'name' => $data['name'],
-                    'password' => Hash::make('Yerson-43'),
+                    'password' => Hash::make($password),
                     'activo' => true,
                     'email_verified_at' => now(),
                     'dependencia_id' => in_array($data['role'], ['alcalde', 'secretaria', 'super_admin'], true)
