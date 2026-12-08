@@ -50,6 +50,7 @@
     </style>
 </head>
 <body>
+    @include('partials.marca-demo')
     <div class="header">
         <img src="{{ $escudo }}" class="logo" alt="Alcaldía de Monterrey, Casanare">
     </div>

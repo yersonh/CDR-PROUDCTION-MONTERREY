@@ -18,6 +18,7 @@
     </style>
 </head>
 <body>
+    @include('partials.marca-demo')
     <div class="footer">
         Solicitud generada por el ciudadano a través del portal público de la Alcaldía de Monterrey (Casanare) · Ref. {{ $referencia }} · {{ $fecha }}
     </div>
