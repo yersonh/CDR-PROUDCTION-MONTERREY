@@ -42,7 +42,6 @@
     </style>
 </head>
 <body>
-    @include('partials.marca-demo')
 
     <div class="header">
         <table>
