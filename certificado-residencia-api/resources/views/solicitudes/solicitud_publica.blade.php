@@ -35,7 +35,7 @@
 
     <div class="cuerpo">
         <p>
-            Yo, <strong>{{ strtoupper($s->nombre_completo) }}</strong>, identificado(a) con
+            Yo, <strong>{{ mb_strtoupper($s->nombre_completo) }}</strong>, identificado(a) con
             {{ $s->tipo_documento ?? 'documento de identidad' }} No. <strong>{{ $s->numero_identificacion }}</strong>,
             residente en {{ $s->direccion }}, sector {{ $s->barrio_vereda_sector }}, solicito formalmente me sea
             asignada y generada mi carta de residencia de esta localidad
@@ -59,7 +59,7 @@
     <div class="firma">
         <div class="espacio"></div>
         <div class="datos-firmante">
-            <div><strong>{{ strtoupper($s->nombre_completo) }}</strong></div>
+            <div><strong>{{ mb_strtoupper($s->nombre_completo) }}</strong></div>
             <div>{{ $s->tipo_documento ?? 'CC' }} {{ $s->numero_identificacion }}</div>
             <div>CEL {{ $s->celular }}</div>
             <div>EMAIL {{ $s->correo }}</div>
