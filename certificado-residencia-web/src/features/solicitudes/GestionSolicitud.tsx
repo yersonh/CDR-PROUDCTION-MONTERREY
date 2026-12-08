@@ -307,7 +307,7 @@ function JacForm({ solicitud }: { solicitud: Solicitud }) {
 function PrevalidarForm({ solicitud, soloSubsanarElectoral = false }: { solicitud: Solicitud; soloSubsanarElectoral?: boolean }) {
   const { user } = useAuth()
   const prevalidar = usePrevalidar(solicitud.id)
-  const [resultado, setResultado] = useState<'cumple' | 'subsanar' | 'rechaza'>(soloSubsanarElectoral ? 'subsanar' : 'cumple')
+  const [resultado, setResultado] = useState<'' | 'cumple' | 'subsanar' | 'rechaza'>(soloSubsanarElectoral ? 'subsanar' : '')
   const [observacion, setObservacion] = useState('')
   const [tipoDocumento, setTipoDocumento] = useState(soloSubsanarElectoral ? 'soporte_electoral' : '')
   const [error, setError] = useState<string>()
@@ -321,6 +321,10 @@ function PrevalidarForm({ solicitud, soloSubsanarElectoral = false }: { solicitu
   const requiereFirma = resultado === 'cumple' && !(user?.tiene_firma ?? false)
 
   const submit = () => {
+    if (!resultado) {
+      setError('Seleccione un concepto')
+      return
+    }
     if (resultado !== 'cumple' && !observacion.trim()) {
       setError('Indique el motivo de la subsanación o rechazo')
       return
@@ -348,6 +352,7 @@ function PrevalidarForm({ solicitud, soloSubsanarElectoral = false }: { solicitu
       ) : (
         <Field label="Concepto" htmlFor="pv-res">
           <Select id="pv-res" value={resultado} onChange={(e) => { setResultado(e.target.value as typeof resultado); setError(undefined) }}>
+            <option value="">Seleccione…</option>
             {RESULTADOS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
           </Select>
         </Field>
@@ -360,9 +365,9 @@ function PrevalidarForm({ solicitud, soloSubsanarElectoral = false }: { solicitu
           </Select>
         </Field>
       )}
-      <Field label="Observación" htmlFor="pv-obs" required={resultado !== 'cumple'}>
+      <Field label="Observación" htmlFor="pv-obs" required={resultado === 'subsanar' || resultado === 'rechaza'}>
         <Textarea id="pv-obs" rows={2} value={observacion} onChange={(e) => setObservacion(e.target.value)}
-          placeholder={soloSubsanarElectoral ? 'Ej: Falta adjuntar el certificado electoral' : (resultado === 'cumple' ? 'Opcional' : 'Motivo obligatorio')} />
+          placeholder={soloSubsanarElectoral ? 'Ej: Falta adjuntar el certificado electoral' : (resultado === 'subsanar' || resultado === 'rechaza' ? 'Motivo obligatorio' : 'Opcional')} />
       </Field>
       {requiereFirma && (
         <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-amber-50 px-4 py-3 text-sm text-institutional-text">
